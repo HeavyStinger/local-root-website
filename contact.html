@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book a Tour | The Local Root Belize</title>
+  <meta name="description" content="Book a Belize tour: choose the kind of trip, pick your tour, and send your details. We reply within one business day.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" integrity="sha384-CK2SzKma4jA5H/MXDUU7i1TqZlCFaD4T01vtyDFvPlD97JQyS+IsSh1nI2EFbpyk" crossorigin="anonymous">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .contact-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; align-items: start; }
+
+    .contact-info-box, .contact-form-box { border: 1px solid var(--forest-10); border-radius: var(--radius); background: var(--white); box-shadow: 0 8px 24px rgb(20 45 42 / 0.1); }
+    .contact-info-box { position: relative; overflow: hidden; }
+    .contact-form-box { padding: clamp(1rem, 5vw, 2.5rem); }
+    /* Against the card edge, with its label on the same margin as the text below */
+    .founder__chip { position: absolute; top: 1.25rem; left: 0; padding: 0.25rem 0.75rem 0.25rem 1.25rem; border-radius: 0 var(--radius) var(--radius) 0; background: var(--forest); color: var(--white); font-size: var(--text-1); font-weight: 600; line-height: 1.4; }
+    .contact-info-box img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 20%; }
+    .founder__body { display: flex; flex-direction: column; gap: 1rem; padding: 0.75rem 1.25rem 1.25rem; }
+    .founder__body h3 { font-family: var(--font-b); font-variant-caps: normal; font-weight: 700; font-size: var(--text-2); line-height: 1.2; }
+    .founder__body p { margin: 0; font-size: var(--text-1); line-height: 1.4; color: rgb(20 45 42 / 0.85); }
+    .founder__body .founder__name { margin-top: -0.75rem; color: rgb(20 45 42 / 0.6); }
+    .founder__actions { display: grid; gap: 0.5rem; }
+    /* Icon held at the left edge so the label sits in the true centre */
+    .founder__actions .btn { position: relative; }
+    .founder__actions .bi { position: absolute; left: 1.25rem; }
+    .founder__actions .btn-primary:hover { border-color: var(--forest); }
+    .founder__rows { display: grid; gap: 0.25rem; margin-block: 0.5rem; color: var(--forest-70); }
+    .founder__rows :is(li, a) { display: flex; align-items: center; gap: 0.5rem; }
+    /* Rests a shade lighter so the change to dark green shows */
+    .founder__rows a { color: var(--forest-70); transition: color var(--ease); }
+    .founder__rows a:is(:hover, :focus-visible) { color: var(--forest); }
+    .founder__body .founder__note { padding: 0.75rem 1rem; border-radius: var(--radius); background: rgb(20 45 42 / 0.06); }
+
+    .booking { --picked: #1f9d6b; --error: #b3261e; scroll-margin-top: calc(var(--nav-h) + 2rem); }
+    .booking [hidden] { display: none; }
+    .booking fieldset { border: 0; min-width: 0; }
+    .booking__step + .booking__step { margin-top: 2rem; }
+    .booking legend { margin-bottom: 1rem; color: var(--forest); }
+    .booking__step > legend { margin-bottom: 1.5rem; font-size: var(--text-2); font-weight: 700; line-height: 1.2; }
+    .booking legend:focus { outline: none; }
+    .tour-group + .tour-group { margin-top: 1.5rem; }
+    .tour-group legend { font-weight: 700; }
+
+    .booking__progress { display: flex; gap: 0.5rem; margin-bottom: 2rem; list-style: none; counter-reset: step; }
+    .booking__progress li { flex: auto; counter-increment: step; padding-top: 0.75rem; background: linear-gradient(90deg, var(--forest) var(--done, 0%), var(--forest-10) 0) top / 100% 3px no-repeat; color: var(--forest); line-height: 1.3; }
+    .booking__progress li:has(~ [aria-current]) { --done: 100%; }
+    .booking__progress li::before { content: counter(step) ". "; }
+    .booking__progress li[aria-current] { --done: 50%; font-weight: 700; }
+
+    .choices { display: grid; gap: 0.75rem; }
+    .choice {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem;
+      border: 1.5px solid var(--forest-10);
+      border-radius: var(--radius);
+      color: var(--forest);
+      line-height: 1.35;
+      cursor: pointer;
+      /* Undo the site's small-caps style for form labels */
+      font-weight: 400;
+      letter-spacing: normal;
+      text-transform: none;
+    }
+    /* The radio is the tick: unseen until picked, then a white check in a dark green circle */
+    .choice { position: relative; padding-inline-end: 2.75rem; }
+    .choice input { position: absolute; top: 0.75rem; right: 0.75rem; z-index: 2; width: 1.5rem; height: 1.5rem; margin: 0; appearance: none; opacity: 0; pointer-events: none; }
+    .choice input:checked { opacity: 1; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%231f9d6b'/%3E%3Cpath d='M7 12.5l3.2 3.2L17 9' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain; }
+    .choice strong { display: block; }
+    /* Trip types: the photo fills the card and the text sits on a colourless blur that fades in */
+    .choice--card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr auto auto auto; min-height: 23rem; gap: 0.25rem 0; padding: 0; overflow: hidden; color: var(--white); box-shadow: 0 4px 20px rgb(20 45 42 / 0.07); }
+    .choice--card img { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.8); }
+    .choice--card img[src$="authentic-belize.jpg"] { filter: brightness(0.65); }
+    .choice--card::before, .choice--card::after { content: ""; grid-area: 2 / 1 / 5 / -1; place-self: stretch; z-index: 1; }
+    .choice--card::before { margin-top: -4.5rem; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); -webkit-mask-image: linear-gradient(transparent, #000 4.5rem); mask-image: linear-gradient(transparent, #000 4.5rem); }
+    .choice--card::after { margin-top: -1.5rem; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); -webkit-mask-image: linear-gradient(transparent, #000 3.5rem); mask-image: linear-gradient(transparent, #000 3.5rem); }
+    .choice--card > strong, .choice__line, .choice__chips { position: relative; z-index: 2; }
+    .choice--card > strong { grid-area: 2 / 1; padding-inline: 1rem; font-size: var(--text-2); font-weight: 700; line-height: 1.15; }
+    .choice__line { grid-area: 3 / 1; padding-inline: 1rem; color: rgb(255 255 255 / 0.75); }
+    .choice__chips { grid-area: 4 / 1; display: flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.75rem 0.5rem 1rem 1rem; }
+    /* The whole card is the control */
+    .choice--card input { scroll-margin-top: calc(var(--nav-h) + 2rem); }
+    .choice__chips span, .choice__badge { font-weight: 600; border-radius: 999px; }
+    .choice__chips span { padding: 0.125rem 0.75rem; background: rgb(255 255 255 / 0.2); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+    /* Solid, so it reads over any photo */
+    .choice__badge { position: absolute; z-index: 2; top: 0.75rem; left: 0.75rem; padding: 0.125rem 0.75rem; background: #b3261e; white-space: nowrap; }
+    /* Depths floating bottom right, beside a gauge running down the edge */
+    .choice__depths { grid-area: 2 / 2 / 5 / 3; align-self: end; position: relative; z-index: 2; display: grid; padding: 0 0.75rem 1rem 0; font-weight: 700; }
+    .depth { position: relative; padding: 0 1.5rem 0.625rem 0; text-align: end; white-space: nowrap; }
+    .depth:last-child { padding-bottom: 0; }
+    /* 0.675rem is the middle of the text line */
+    .depth::before { content: ""; position: absolute; top: calc(0.675rem - 1px); right: 0; width: 1rem; height: 2px; background: currentColor; }
+    .depth:not(:last-child)::after { content: ""; position: absolute; top: 0.675rem; bottom: -0.675rem; right: 0; width: 2px; background: currentColor; }
+    /* A card left alone on the last row spans it */
+    .choices--cards > .choice:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    /* Tour facts, in the place of the one-line description */
+    .choice__attrs { grid-area: 3 / 1; position: relative; z-index: 2; padding-inline: 1rem; line-height: 1.4; }
+    .choice__attrs > span { display: block; }
+    .choice__attrs:last-child { padding-bottom: 1rem; }
+    .req { color: var(--error); }
+    /* Tour cards carry more text than trip cards */
+    .tour-group .choice--card { min-height: 30rem; }
+    .tour-group .choice--card { grid-template-rows: 1fr auto auto auto auto; row-gap: 0; }
+    .tour-group .choice--card::before, .tour-group .choice--card::after { grid-area: 2 / 1 / 6 / -1; }
+    .tour-group .choice__chips { padding-top: 0; }
+    .choice__attrs > .choice__about { margin-block: 0.375rem 1rem; color: rgb(255 255 255 / 0.75); line-height: 1.2; }
+    .choice__attrs > .choice__about:has(+ .choice__time) { margin-bottom: 0; }
+    .choice__attrs > .choice__about:last-child { margin-bottom: 1.375rem; }
+    .choice__chips:has(+ .choice__facts) { padding-bottom: 0; }
+    .choice__facts { grid-area: 5 / 1; position: relative; z-index: 2; padding: 0 1rem 1rem; line-height: 1.4; }
+    .choice__chips + .choice__facts { padding-top: 0.5rem; }
+    .choice__facts > span { display: block; }
+    /* Side-by-side cards wrap the same way however wide they get, so their titles stay level */
+    .tour-group .choice--card:not(:last-child:nth-child(odd)) > :is(strong, .choice__attrs, .choice__chips, .choice__facts) { max-width: 22rem; }
+    .choice__attrs > .choice__time { display: flex; align-items: center; gap: 0.35rem; margin-block: 0.375rem 1rem; }
+    .choice__time::before { content: ""; flex: none; width: 1em; height: 1em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 6v6l4 2'/%3E%3C/svg%3E") center / contain no-repeat; }
+    /* Frame the subjects */
+    .choice--card img[src$="snorkeling.jpg"] { object-position: 65%; }
+    .choice--card img[src$="fishing.jpg"] { object-position: 72%; }
+    .choice:has(input:focus-visible) { outline: 3px solid var(--forest); outline-offset: 2px; }
+    /* A picked card gets a coloured ring, never a fill */
+    .choice--card:has(input:checked) { background: transparent; border-color: var(--picked); box-shadow: 0 0 0 2px var(--picked), 0 10px 30px rgb(20 45 42 / 0.4); }
+    .choice--card:has(input:focus-visible) { outline-offset: 4px; }
+    /* The picked option grows above its neighbours */
+    .choice { isolation: isolate; }
+    .choice:has(input:checked) { z-index: 1; transform: scale(1.03); }
+
+    @property --done { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+    @keyframes step-next { from { opacity: 0; transform: translateX(1.25rem); } }
+    @keyframes step-back { from { opacity: 0; transform: translateX(-1.25rem); } }
+    @media (prefers-reduced-motion: no-preference) {
+      .choice { transition: transform 0.15s ease-out, box-shadow 0.15s ease-out, border-color 0.2s, background-color 0.2s; }
+      .choice input { transform: scale(0.4); transition: opacity 0.2s, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+      .choice input:checked { transform: scale(1); }
+      .choice--card img { transition: transform 0.6s ease; }
+      .booking__progress li { transition: --done 0.5s ease; }
+      .booking[data-direction="next"] .booking__step,
+      #formSuccess { animation: step-next 0.45s ease backwards; }
+      .booking[data-direction="back"] .booking__step { animation: step-back 0.45s ease backwards; }
+    }
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+      .choice--card:hover img { transform: scale(1.05); }
+    }
+
+    .form-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .form-group { display: flex; flex-direction: column; gap: 0.35rem; }
+    .form-group label { font-weight: 600; letter-spacing: normal; text-transform: none; color: var(--forest); }
+    .optional { font-weight: 400; }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      padding: 0.7rem 0.9rem;
+      border: 1.5px solid var(--forest-10);
+      border-radius: var(--radius);
+      font-size: var(--text-1);
+      font-family: var(--font-b);
+      color: var(--forest);
+      background: var(--ivory);
+    }
+    /* One crisp 2px edge with a soft halo. The transparent outline still shows in forced colours. */
+    .form-group :is(input, select, textarea):focus { outline: 2px solid transparent; border-color: var(--forest); box-shadow: 0 0 0 1px var(--forest), 0 0 0 4px rgb(20 45 42 / 0.12); }
+    .form-group [aria-invalid="true"]:focus { border-color: var(--error); box-shadow: 0 0 0 1px var(--error), 0 0 0 4px rgb(179 38 30 / 0.12); }
+    .form-group textarea { resize: vertical; }
+    .phone, .stepper { display: flex; gap: 0.5rem; }
+    .phone select { flex: none; width: auto; }
+    .phone input, .stepper input { flex: 1; min-width: 0; }
+    .stepper input { text-align: center; appearance: textfield; pointer-events: none; user-select: none; }
+    .stepper input:focus { border-color: var(--forest-10); box-shadow: none; }
+    .stepper input::-webkit-inner-spin-button { appearance: none; }
+    .stepper__btn { flex: none; width: 3.25rem; border: 1.5px solid #D9D9D9; border-radius: var(--radius); background: var(--white); color: var(--forest); font: inherit; font-size: var(--text-2); line-height: 1; cursor: pointer; }
+    @media (hover: hover) { .stepper__btn:hover:enabled { border-color: var(--forest); background: var(--forest); color: var(--white); } }
+    .stepper__btn:disabled { opacity: 0.35; cursor: default; }
+    .form-group [aria-invalid="true"] { border-color: var(--error); }
+    .field-error { color: var(--error); line-height: 1.3; }
+    #formError { margin-top: 1rem; padding: 1rem 1.25rem; border: 1.5px solid var(--error); border-radius: var(--radius); color: var(--error); }
+    .booking__nav .btn:disabled { opacity: 0.7; cursor: default; }
+    .is-loading::before { content: ""; display: inline-block; width: 1em; height: 1em; margin-right: 0.5rem; vertical-align: -0.15em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; }
+    @keyframes spin { to { transform: rotate(1turn); } }
+    @media (prefers-reduced-motion: no-preference) { .is-loading::before { animation: spin 0.8s linear infinite; } }
+
+    .booking__nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-top: 2rem; }
+    .booking__nav [data-next],
+    .booking__nav [type="submit"] { margin-left: auto; }
+    .booking__nav [type="submit"] { flex-grow: 1; justify-content: center; }
+    #formSuccess {
+      display: none;
+      margin-top: 1rem;
+      padding: 1rem 1.25rem;
+      background: var(--forest-10);
+      border-radius: var(--radius);
+      color: var(--forest);
+    }
+
+    @media (min-width: 40rem) {
+      /* Equal steps once every label fits on one line */
+      .booking__progress li { flex: 1; }
+      .choices { grid-template-columns: 1fr 1fr; }
+      /* two picture cards only where each is at least 19rem */
+      .choices--cards { grid-template-columns: repeat(auto-fill, minmax(max(19rem, 50% - 0.375rem), 1fr)); }
+      /* Narrower than this, long tour names wrap unevenly side by side */
+      .tour-group .choices--cards { grid-template-columns: repeat(auto-fill, minmax(max(21rem, 50% - 0.375rem), 1fr)); }
+      .form-grid { grid-template-columns: 1fr 1fr; }
+      .form-full { grid-column: 1 / -1; }
+      .booking__nav [type="submit"] { flex-grow: 0; }
+    }
+    @media (min-width: 56.25rem) {
+      .contact-layout { grid-template-columns: 24rem minmax(0, 1fr); gap: 2rem; }
+      .contact-info-box { grid-area: 1 / 1; }
+      .contact-form-box { grid-area: 1 / 2; }
+    }
+    /* Stays in view only on screens tall enough to show all of it */
+    @media (min-width: 56.25rem) and (min-height: 57rem) {
+      .contact-info-box { position: sticky; top: 100px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar--on-dark" id="navbar">
+  <div class="container">
+    <a href="index.html" class="navbar-logo"><img src="assets/logos/BLACK-V3.png" alt="The Local Root Belize"></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="contact.html" class="active">Contact Us</a></li>
+    </ul>
+    <a href="contact.html" class="btn btn-primary nav-cta">Plan Your Trip</a>
+    <button class="hamburger" id="hamburger" aria-label="Open menu"><span></span><span></span><span></span></button>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="contact.html">Contact Us</a></li>
+      <li class="mobile-cta"><a href="contact.html" class="btn btn-primary">Plan Your Trip</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main>
+
+  <!-- HERO -->
+  <div class="hero-page">
+    <div class="container">
+      <h1>Book your Belize day.</h1>
+      <p class="hero-page__sub">Choose the kind of trip, pick your tour, and leave your details. We reply within one business day.</p>
+    </div>
+  </div>
+
+  <!-- CONTACT LAYOUT -->
+  <section class="section">
+    <div class="container">
+      <div class="contact-layout">
+
+        <!-- BOOKING FORM -->
+        <div class="contact-form-box">
+          <form id="contactForm" class="booking"
+                method="POST"
+                action="https://formsubmit.co/audrey@thelocalrootbelize.com"
+                data-endpoint="https://formsubmit.co/ajax/audrey@thelocalrootbelize.com">
+
+            <!-- FormSubmit settings (delivered to audrey@thelocalrootbelize.com) -->
+            <input type="hidden" name="_subject" value="New booking request from The Local Root website">
+            <input type="hidden" name="_template" value="table">
+            <input type="hidden" name="_captcha" value="false">
+            <input type="hidden" name="_next" value="https://thelocalrootbelize.com/contact.html">
+            <!-- Honeypot anti-spam field (must stay empty) -->
+            <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+            <ol class="booking__progress" aria-label="Booking steps" hidden>
+              <li>Trip type</li>
+              <li>Tour</li>
+              <li>Your details</li>
+            </ol>
+
+            <fieldset class="booking__step">
+              <legend tabindex="-1">What kind of trip?</legend>
+              <div class="choices choices--cards">
+                  <label class="choice choice--card">
+                    <img src="assets/images/cards/snorkeling.jpg" alt="Two snorkelers seen from below against the sunlit surface" width="1280" height="720" loading="lazy">
+                    <strong>Snorkeling</strong>
+                    <input type="radio" name="tripType" value="Snorkeling" required checked>
+                    <span class="choice__badge">Most popular</span>
+                    <span class="choice__line">Hol Chan, Mexico Rocks, Stingray City, and night snorkels.</span>
+                    <span class="choice__chips"><span>Half day</span><span>Full day</span><span>Night dive</span></span>
+                  </label>
+                  <label class="choice choice--card">
+                    <img src="assets/images/cards/fishing.jpg" alt="Fishing rod and reel at sunset over the sea" width="1280" height="720" loading="lazy">
+                    <strong>Fishing</strong>
+                    <input type="radio" name="tripType" value="Fishing" required>
+                    <span class="choice__line">Flats, reef, deep sea, and fish, BBQ and snorkel days.</span>
+                    <span class="choice__chips"><span>Half day</span><span>Full day</span></span>
+                    <span class="choice__depths">
+                      <span class="depth">2 ft</span>
+                      <span class="depth">40 ft</span>
+                      <span class="depth">600 ft</span>
+                    </span>
+                  </label>
+                  <label class="choice choice--card">
+                    <img src="assets/images/cards/scuba-diving.jpg" alt="Scuba diver waving beside a reef" width="1280" height="720" loading="lazy">
+                    <strong>Scuba Diving</strong>
+                    <input type="radio" name="tripType" value="Scuba Diving" required>
+                    <span class="choice__line">Reef dives, Blue Hole, Turneffe, and night dives.</span>
+                    <span class="choice__chips"><span>Half day</span><span>Full day</span><span>Night dive</span></span>
+                    <span class="choice__depths">
+                      <span class="depth">50 ft</span>
+                      <span class="depth">130 ft</span>
+                      <span class="depth">410 ft</span>
+                    </span>
+                  </label>
+                  <label class="choice choice--card">
+                    <img src="assets/images/cards/padi-courses.jpg" alt="Three divers signaling OK at the surface" width="1280" height="720" loading="lazy">
+                    <strong>PADI Courses</strong>
+                    <input type="radio" name="tripType" value="PADI Courses" required>
+                    <span class="choice__line">Refreshers, Discover Scuba, Open Water, Advanced, and referrals.</span>
+                    <span class="choice__chips"><span>Half day</span><span>1–4 days</span><span>Open Water</span><span>Refresher</span></span>
+                  </label>
+                  <label class="choice choice--card">
+                    <img src="assets/images/cards/sailing-cruises.jpg" alt="Sailboat cutting through blue water" width="1280" height="720" loading="lazy">
+                    <strong>Sailing &amp; Cruises</strong>
+                    <input type="radio" name="tripType" value="Sailing &amp; Cruises" required>
+                    <span class="choice__line">Sunset sails and private afternoon charters on the water.</span>
+                    <span class="choice__chips"><span>2–5 hours</span></span>
+                  </label>
+                  <label class="choice choice--card">
+                    <img src="assets/images/cards/mainland-adventures.jpg" alt="Maya stone temple above a green lawn" width="1280" height="720" loading="lazy">
+                    <strong>Mainland Adventures</strong>
+                    <input type="radio" name="tripType" value="Mainland Adventures" required>
+                    <span class="choice__line">Cave tubing, zip line, Maya ruins, Belize Zoo, and river tours.</span>
+                    <span class="choice__chips"><span>Full day</span></span>
+                  </label>
+                  <label class="choice choice--card">
+                    <img src="assets/images/cards/authentic-belize.jpg" alt="Colorful shopfronts on a sunny street" width="1280" height="720" loading="lazy">
+                    <strong>Authentic Belize</strong>
+                    <input type="radio" name="tripType" value="Authentic Belize" required>
+                    <span class="choice__line">Bespoke local days: caves, waterfalls, gardens, food, culture, and special interests.</span>
+                    <span class="choice__chips"><span>Half day</span><span>Full day</span></span>
+                  </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="booking__step">
+              <legend tabindex="-1">Which tour?</legend>
+              <fieldset class="tour-group" data-type="Fishing">
+                <legend>Fishing</legend>
+                <div class="choices choices--cards">
+                  <label class="choice choice--card">
+                    <img src="https://www.thelocalrootbelize.com/assets/images/tours-and-excursions/fishing/Flats-Fishing.jpg" alt="Person fishing from the front of a small boat" loading="lazy">
+                    <strong>Flats Fishing</strong>
+                    <input type="radio" name="tour" value="Flats Fishing" required>
+                    <span class="choice__attrs">
+                      <span class="choice__about">Sight fishing on shallow flats.</span>
+                    </span>
+                    <span class="choice__chips"><span>Bonefish</span><span>Permit</span><span>Tarpon</span></span>
+                    <span class="choice__facts">
+                      <span><b>Skill level:</b> All levels (guides adapt)</span>
+                      <span><b>Style:</b> Poling skiff, sight fishing</span>
+                    </span>
+                  </label>
+                  <label class="choice choice--card">
+                    <img src="https://www.thelocalrootbelize.com/assets/images/tours-and-excursions/fishing/Reef-Inshore-Fishing.jpg" alt="Person fishing from a pier" loading="lazy">
+                    <strong>Reef &amp; Inshore Fishing</strong>
+                    <input type="radio" name="tour" value="Reef &amp; Inshore Fishing" required>
+                    <span class="choice__attrs">
+                      <span class="choice__about">Fishing along the Barrier Reef.</span>
+                    </span>
+                    <span class="choice__chips"><span>Snapper</span><span>Grouper</span><span>Barracuda</span></span>
+                    <span class="choice__facts">
+                      <span><b>Skill level:</b> All levels</span>
+                      <span><b>Style:</b> Trolling &amp; bottom fishing</span>
+                    </span>
+                  </label>
+                  <label class="choice choice--card">
+                    <img src="https://www.thelocalrootbelize.com/assets/images/tours-and-excursions/fishing/Fish-BBQ-Snorkel.jpg" alt="Snorkeler swimming over a reef" loading="lazy">
+                    <strong>Fish, BBQ &amp; Snorkel</strong>
+                    <input type="radio" name="tour" value="Fish, BBQ &amp; Snorkel" required>
+                    <span class="choice__attrs">
+                      <span class="choice__about">The perfect day on the water.</span>
+                      <span class="choice__time">Full day</span>
+                    </span>
+                    <span class="choice__chips"><span>Fishing</span><span>Beach BBQ</span><span>Reef snorkel</span></span>
+                    <span class="choice__facts">
+                      <span><b>Great for:</b> Families, couples, groups</span>
+                    </span>
+                  </label>
+                  <label class="choice choice--card">
+                    <img src="https://www.thelocalrootbelize.com/assets/images/tours-and-excursions/fishing/Deep-Sea-Fishing.jpg" alt="Two rods trolling behind a boat" loading="lazy">
+                    <strong>Deep Sea Fishing</strong>
+                    <input type="radio" name="tour" value="Deep Sea Fishing" required>
+                    <span class="choice__attrs">
+                      <span class="choice__about">Offshore trolling beyond the reef.</span>
+                      <span class="choice__time">Half or full day</span>
+                    </span>
+                    <span class="choice__chips"><span>Sailfish</span><span>Wahoo</span><span>Mahi</span><span>Tuna</span></span>
+                    <span class="choice__facts">
+                      <span><b>Best season:</b> March to June</span>
+                    </span>
+                  </label>
+                </div>
+              </fieldset>
+              <fieldset class="tour-group" data-type="Snorkeling">
+                <legend>Snorkeling</legend>
+                <div class="choices choices--cards">
+                  <label class="choice choice--card">
+                    <img src="https://www.thelocalrootbelize.com/assets/images/tours-and-excursions/snorkeling/Hol-Chan-Shark-Ray-Alley.jpg" alt="Diver above bright coral" loading="lazy">
+                    <strong>Hol Chan &amp; Shark Ray Alley</strong>
+                    <input type="radio" name="tour" value="Hol Chan &amp; Shark Ray Alley" required>
+                    <span class="choice__attrs">
+                      <span class="choice__about">Belize's most iconic snorkel experience.</span>
+                      <span class="choice__time">Half day</span>
+                    </span>
+                    <span class="choice__chips"><span>Nurse sharks</span><span>Rays</span><span>Turtles</span></span>
+                    <span class="choice__facts">
+                      <span><b>Skill level:</b> All levels, including beginners</span>
+                    </span>
+                  </label>
+                  <label class="choice choice--card">
+                    <img src="https://www.thelocalrootbelize.com/assets/images/tours-and-excursions/snorkeling/Night-Snorkel.jpg" alt="Swimmers in dark water near a rock arch at night" loading="lazy">
+                    <strong>Night Snorkel</strong>
+                    <input type="radio" name="tour" value="Night Snorkel" required>
+                    <span class="choice__attrs">
+                      <span class="choice__about">The reef transforms at night.</span>
+                      <span class="choice__time">2–3 hours evening</span>
+                    </span>
+                    <span class="choice__chips"><span>Lobster</span><span>Octopus</span><span>Eels</span><span>Bioluminescence</span></span>
+                    <span class="choice__facts">
+                      <span><b>Skill level:</b> Comfortable swimmers</span>
+                    </span>
+                  </label>
+                  <label class="choice choice--card">
+                    <img src="https://www.thelocalrootbelize.com/assets/images/tours-and-excursions/snorkeling/Mexico-Rocks-Stingray-City.jpg" alt="Striped fish over a shallow reef" loading="lazy">
+                    <strong>Mexico Rocks &amp; Stingray City</strong>
+                    <input type="radio" name="tour" value="Mexico Rocks &amp; Stingray City" required>
+                    <span class="choice__attrs">
+                      <span class="choice__about">A shallow, coral rich patch reef with wild stingrays.</span>
+                      <span class="choice__time">Half day</span>
+                    </span>
+                    <span class="choice__chips"><span>Staghorn coral</span><span>Stingrays</span><span>Calm water</span></span>
+                    <span class="choice__facts">
+                      <span><b>Skill level:</b> Beginners and families</span>
+                    </span>
+                  </label>
+                </div>
+              </fieldset>
+              <fieldset class="tour-group" data-type="Scuba Diving">
+                <legend>Scuba Diving</legend>
+                <div class="choices choices--cards">
+                  <label class="choice choice--card">
+                    <img src="https://www.thelocalrootbelize.com/assets/images/tours-and-excursions/scuba-diving/Single-Two-Tank-Reef-Dives.jpg" alt="Two divers silhouetted above a reef" loading="lazy">
+                    <strong>Single &amp; Two Tank Reef Dives</strong>
+                    <input type="radio" name="tour" value="Single &amp; Two Tank Reef Dives" required>
+                    <span class="choice__attrs">
+                      <span class="choice__about">Local dives off Ambergris Caye.</span>
+                      <span class="choice__time">Half day</span>
+                    </span>
+                    <span class="choice__chips"><span>Walls</span><span>Cuts</span><span>15 to 30m</span></span>
+                    <span class="choice__facts">
+                      <span><b>Certification required:</b> Open Water</span>
+                    </span>
+                  </label>
+                  <label class="choice choice--card">
+                    <img src="https://www.thelocalrootbelize.com/assets/images/tours-and-excursions/scuba-diving/Hol-Chan-Combo.jpg" alt="Divers looking at coral and a clownfish" loading="lazy">
+                    <strong>Hol Chan Combo</strong>
+                    <input type="radio" name="tour" value="Hol Chan Combo" required>
+                    <span class="choice__attrs">
+                      <span class="choice__about">Scuba and snorkel in half a day.</span>
+                      <span class="choice__time">Half day</span>
+                    </span>
+                    <span class="choice__chips"><span>Dive</span><span>Snorkel</span><span>Marine reserve</span><span>Shark Ray Alley</span></span>
+                    <span class="choice__facts">
+                      <span><b>Certification required:</b> Open Water</span>
+                    </span>
+                  </label>
+                  <label class="choice choice--card">
+                    <img src="https://www.thelocalrootbelize.com/assets/images/tours-and-excursions/scuba-diving/Great-Blue-Hole.jpg" alt="Aerial view of the Great Blue Hole" loading="lazy">
+                    <strong>Great Blue Hole</strong>
+                    <input type="radio" name="tour" value="Great Blue Hole" required>
+                    <span class="choice__attrs">
+                      <span class="choice__about">The bucket list dive.</span>
+                      <span class="choice__time">Full day from Ambergris Caye</span>
+                    </span>
+                    <span class="choice__chips"><span>Stalactites</span><span>Reef sharks</span></span>
+                    <span class="choice__facts">
+                      <span><b>Needs:</b> Advanced + logged dives</span>
+                    </span>
+                  </label>
+                  <label class="choice choice--card">
+                    <img src="https://www.thelocalrootbelize.com/assets/images/tours-and-excursions/scuba-diving/Turneffe-Atoll.jpg" alt="Aerial view of a small island with buildings and docks" loading="lazy">
+                    <strong>Turneffe Atoll</strong>
+                    <input type="radio" name="tour" value="Turneffe Atoll" required>
+                    <span class="choice__attrs">
+                      <span class="choice__about">Belize's largest atoll.</span>
+                      <span class="choice__time">Full day</span>
+                    </span>
+                    <span class="choice__chips"><span>Walls</span><span>Eagle rays</span></span>
+                    <span class="choice__facts">
+                      <span><b>Certification required:</b> Open Water</span>
+                    </span>
+                  </label>
+                  <label class="choice choice--card">
+                    <img src="https://www.thelocalrootbelize.com/assets/images/tours-and-excursions/scuba-diving/Night-Dive.jpg" alt="Divers with torches in an underwater cavern" loading="lazy">
+                    <strong>Night Dive</strong>
+                    <input type="radio" name="tour" value="Night Dive" required>
+                    <span class="choice__attrs">
+                      <span class="choice__about">The reef after dark is a completely different world.</span>
+                      <span class="choice__time">2–3 hours evening</span>
+                    </span>
+                    <span class="choice__chips"><span>Sleeping parrotfish</span><span>Hunting octopus</span><span>Glowing plankton</span></span>
+                    <span class="choice__facts">
+                      <span><b>Certification required:</b> Open Water</span>
+                    </span>
+                  </label>
+                </div>
+              </fieldset>
+              <fieldset class="tour-group" data-type="PADI Courses">
+                <legend>PADI Courses</legend>
+                <div class="choices choices--cards">
+                  <label class="choice choice--card">
+                    <img src="https://www.thelocalrootbelize.com/assets/images/tours-and-excursions/PADI-courses/Refresher-Course.jpg" alt="Diver with a camera near a sea turtle" loading="lazy">
+                    <strong>Refresher Course</strong>
+                    <input type="radio" name="tour" value="Refresher Course" required>
+                    <span class="choice__attrs">
+                      <span class="choice__about">Rebuild confidence before diving.</span>
+                      <span class="choice__time">Half day</span>
+                    </span>
+                    <span class="choice__chips"><span>Skills review</span><span>Practice dive</span></span>
+                    <span class="choice__facts">
+                      <span><b>For:</b> Certified divers, any level</span>
+                      <span><b>Prerequisite:</b> Valid certification</span>
+                    </span>
+                  </label>
+                  <label class="choice choice--card">
+                    <img src="https://www.thelocalrootbelize.com/assets/images/tours-and-excursions/PADI-courses/Discover-Scuba-Diving.jpg" alt="Diver swimming over red soft coral" loading="lazy">
+                    <strong>Discover Scuba Diving</strong>
+                    <input type="radio" name="tour" value="Discover Scuba Diving" required>
+                    <span class="choice__attrs">
+                      <span class="choice__about">A first taste of scuba.</span>
+                      <span class="choice__time">Half day</span>
+                    </span>
+                    <span class="choice__chips"><span>Shallow water</span><span>Reef dive</span></span>
+                    <span class="choice__facts">
+                      <span><b>For:</b> Complete beginners</span>
+                      <span><b>Certification required:</b> None</span>
+                    </span>
+                  </label>
+                  <label class="choice choice--card">
+                    <img src="https://www.thelocalrootbelize.com/assets/images/tours-and-excursions/PADI-courses/PADI-Open-Water.jpg" alt="Two divers silhouetted in deep blue water" loading="lazy">
+                    <strong>PADI Open Water</strong>
+                    <input type="radio" name="tour" value="PADI Open Water" required>
+                    <span class="choice__attrs">
+                      <span class="choice__about">The standard entry certification.</span>
+                      <span class="choice__time">3–4 days</span>
+                    </span>
+                    <span class="choice__chips"><span>Pool skills</span><span>Knowledge reviews</span><span>4 dives</span></span>
+                    <span class="choice__facts">
+                      <span><b>For:</b> First time certification</span>
+                      <span><b>Prerequisite:</b> None (15+ years old)</span>
+                    </span>
+                  </label>
+                  <label class="choice choice--card">
+                    <img src="https://www.thelocalrootbelize.com/assets/images/tours-and-excursions/PADI-courses/PADI-Advanced-Open-Water.jpg" alt="Diver with yellow fins gliding through a reef channel" loading="lazy">
+                    <strong>PADI Advanced Open Water</strong>
+                    <input type="radio" name="tour" value="PADI Advanced Open Water" required>
+                    <span class="choice__attrs">
+                      <span class="choice__about">Five adventure dives.</span>
+                      <span class="choice__time">2 days</span>
+                    </span>
+                    <span class="choice__chips"><span>Deep</span><span>Navigation</span><span>Wreck</span></span>
+                    <span class="choice__facts">
+                      <span><b>Prerequisite:</b> PADI Open Water</span>
+                      <span><b>Unlocks:</b> Blue Hole &amp; deeper dives</span>
+                    </span>
+                  </label>
+                  <label class="choice choice--card">
+                    <img src="https://www.thelocalrootbelize.com/assets/images/tours-and-excursions/PADI-courses/Referral-Certification-Completion.jpg" alt="Three divers floating at the surface near an island" loading="lazy">
+                    <strong>Referral &amp; Certification Completion</strong>
+                    <input type="radio" name="tour" value="Referral &amp; Certification Completion" required>
+                    <span class="choice__attrs">
+                      <span class="choice__about">Finish your open water certification dives in Belize.</span>
+                      <span class="choice__time">1–2 days</span>
+                    </span>
+                    <span class="choice__chips"><span>4 open water dives</span><span>Barrier reef</span></span>
+                    <span class="choice__facts">
+                      <span><b>For:</b> Partially certified students</span>
+                      <span><b>Requires:</b> PADI referral paperwork</span>
+                    </span>
+                  </label>
+                </div>
+              </fieldset>
+              <fieldset class="tour-group" data-type="Sailing &amp; Cruises">
+                <legend>Sailing &amp; Cruises</legend>
+                <div class="choices choices--cards">
+                  <label class="choice choice--card">
+                    <img src="https://www.thelocalrootbelize.com/assets/images/tours-and-excursions/sailing-and-cruises/Sunset-Sail.jpg" alt="Sailboat silhouetted against an orange sunset" loading="lazy">
+                    <strong>Sunset Sail</strong>
+                    <input type="radio" name="tour" value="Sunset Sail" required>
+                    <span class="choice__attrs">
+                      <span class="choice__about">A Caribbean sunset from the water.</span>
+                      <span class="choice__time">2 hours (evening)</span>
+                    </span>
+                    <span class="choice__chips"><span>Drinks</span><span>Snacks</span><span>Sunset views</span></span>
+                    <span class="choice__facts">
+                      <span><b>Great for:</b> Couples and groups</span>
+                    </span>
+                  </label>
+                  <label class="choice choice--card">
+                    <img src="https://www.thelocalrootbelize.com/assets/images/tours-and-excursions/sailing-and-cruises/Private-Afternoon-Charter.jpg" alt="Two people sailing a yacht" loading="lazy">
+                    <strong>Private Afternoon Charter</strong>
+                    <input type="radio" name="tour" value="Private Afternoon Charter" required>
+                    <span class="choice__attrs">
+                      <span class="choice__about">Take the boat where you want.</span>
+                      <span class="choice__time">3–5 hours</span>
+                    </span>
+                    <span class="choice__chips"><span>Private boat</span><span>Drinks</span><span>Snacks</span></span>
+                    <span class="choice__facts">
+                      <span><b>Flexible:</b> Swim, snorkel or sail</span>
+                    </span>
+                  </label>
+                </div>
+              </fieldset>
+              <fieldset class="tour-group" data-type="Mainland Adventures">
+                <legend>Mainland Adventures</legend>
+                <div class="choices choices--cards">
+                  <label class="choice choice--card">
+                    <img src="https://www.thelocalrootbelize.com/assets/images/tours-and-excursions/mailand-adventures/Cave-Tubing-Zip-Line.jpg" alt="Person riding a zip line above the forest" loading="lazy">
+                    <strong>Cave Tubing + Zip Line</strong>
+                    <input type="radio" name="tour" value="Cave Tubing + Zip Line" required>
+                    <span class="choice__attrs">
+                      <span class="choice__about">Caves and canopy, for all ages.</span>
+                      <span class="choice__time">Full day</span>
+                    </span>
+                    <span class="choice__chips"><span>Cave tubing</span><span>Zip line</span><span>Maya chambers</span><span>Jungle canopy</span></span>
+                    <span class="choice__facts">
+                      <span><b>Location:</b> Caves Branch, Cayo District</span>
+                    </span>
+                  </label>
+                  <label class="choice choice--card">
+                    <img src="https://www.thelocalrootbelize.com/assets/images/tours-and-excursions/mailand-adventures/Cave-Tubing-Xunantunich-Ruins.jpg" alt="Stone Maya pyramid under a blue sky" loading="lazy">
+                    <strong>Cave Tubing + Xunantunich Ruins</strong>
+                    <input type="radio" name="tour" value="Cave Tubing + Xunantunich Ruins" required>
+                    <span class="choice__attrs">
+                      <span class="choice__about">Cave tubing and a Maya city.</span>
+                      <span class="choice__time">Full day</span>
+                    </span>
+                    <span class="choice__chips"><span>Cave tubing</span><span>Pyramid climb</span></span>
+                    <span class="choice__facts">
+                      <span><b>Location:</b> Cayo District</span>
+                    </span>
+                  </label>
+                  <label class="choice choice--card">
+                    <img src="https://www.thelocalrootbelize.com/assets/images/tours-and-excursions/mailand-adventures/Cave-Tubing-Belize-Zoo.jpg" alt="Toucan perched on a branch" loading="lazy">
+                    <strong>Cave Tubing + Belize Zoo</strong>
+                    <input type="radio" name="tour" value="Cave Tubing + Belize Zoo" required>
+                    <span class="choice__attrs">
+                      <span class="choice__about">Caves and zoo in western Belize.</span>
+                      <span class="choice__time">Full day</span>
+                    </span>
+                    <span class="choice__chips"><span>Cave tubing</span><span>Native animals</span><span>Jaguars</span><span>Tapirs</span></span>
+                    <span class="choice__facts">
+                      <span><b>Great for:</b> Families with children</span>
+                    </span>
+                  </label>
+                  <label class="choice choice--card">
+                    <img src="https://www.thelocalrootbelize.com/assets/images/tours-and-excursions/mailand-adventures/Lamanai-New-River-Boat-Tour.jpg" alt="Large carved stone mask on a Maya temple" loading="lazy">
+                    <strong>Lamanai + New River Boat Tour</strong>
+                    <input type="radio" name="tour" value="Lamanai + New River Boat Tour" required>
+                    <span class="choice__attrs">
+                      <span class="choice__about">A river journey to Maya temples.</span>
+                      <span class="choice__time">Full day</span>
+                    </span>
+                    <span class="choice__chips"><span>River wildlife</span><span>Temples</span></span>
+                    <span class="choice__facts">
+                      <span><b>Location:</b> Orange Walk District</span>
+                    </span>
+                  </label>
+                </div>
+              </fieldset>
+              <fieldset class="tour-group" data-type="Authentic Belize">
+                <legend>Authentic Belize</legend>
+                <div class="choices choices--cards">
+                  <label class="choice choice--card">
+                    <img src="https://www.thelocalrootbelize.com/assets/images/tours-and-excursions/authentic-belize/Barton-Creek-Cave-Kayak.jpg" alt="Limestone cave opening above green water" loading="lazy">
+                    <strong>Barton Creek Cave Kayak</strong>
+                    <input type="radio" name="tour" value="Barton Creek Cave Kayak" required>
+                    <span class="choice__attrs">
+                      <span class="choice__about">Paddle into a ceremonial cave.</span>
+                      <span class="choice__time">Full day</span>
+                    </span>
+                    <span class="choice__chips"><span>Kayak</span><span>Maya cave</span></span>
+                    <span class="choice__facts">
+                      <span><b>Location:</b> Cayo District</span>
+                    </span>
+                  </label>
+                  <label class="choice choice--card">
+                    <img src="https://www.thelocalrootbelize.com/assets/images/tours-and-excursions/authentic-belize/Big-Rock-Falls.jpg" alt="Waterfall pouring into a pool between rocks" loading="lazy">
+                    <strong>Big Rock Falls</strong>
+                    <input type="radio" name="tour" value="Big Rock Falls" required>
+                    <span class="choice__attrs">
+                      <span class="choice__about">A hidden jungle waterfall.</span>
+                      <span class="choice__time">Full day</span>
+                    </span>
+                    <span class="choice__chips"><span>Guide</span><span>Picnic lunch</span></span>
+                    <span class="choice__facts">
+                      <span><b>Location:</b> Mountain Pine Ridge</span>
+                    </span>
+                  </label>
+                  <label class="choice choice--card">
+                    <img src="https://www.thelocalrootbelize.com/assets/images/tours-and-excursions/authentic-belize/Butterfly-Farms-Botanical-Gardens.jpg" alt="Blue butterfly on green leaves" loading="lazy">
+                    <strong>Butterfly Farms &amp; Botanical Gardens</strong>
+                    <input type="radio" name="tour" value="Butterfly Farms &amp; Botanical Gardens" required>
+                    <span class="choice__attrs">
+                      <span class="choice__about">A peaceful walk among butterflies.</span>
+                      <span class="choice__time">Half or full day</span>
+                    </span>
+                    <span class="choice__chips"><span>Cacao farm</span><span>Orchid walk</span></span>
+                    <span class="choice__facts">
+                      <span><b>Location:</b> Cayo or coastal area</span>
+                      <span><b>Great for:</b> Families, photographers</span>
+                    </span>
+                  </label>
+                  <label class="choice choice--card">
+                    <img src="https://www.thelocalrootbelize.com/assets/images/tours-and-excursions/authentic-belize/Build-Your-Own-Belize-Day.jpg" alt="Palm-lined beach beside turquoise water" loading="lazy">
+                    <strong>Build Your Own Belize Day</strong>
+                    <input type="radio" name="tour" value="Build Your Own Belize Day" required>
+                    <span class="choice__attrs">
+                      <span class="choice__about">You tell us. We'll build the day.</span>
+                      <span class="choice__time">Half or full day</span>
+                    </span>
+                    <span class="choice__chips"><span>Food</span><span>Culture</span><span>Nature</span><span>History</span><span>Adrenaline</span><span>Slow pace</span></span>
+                    <span class="choice__facts">
+                      <span><b>For:</b> Any group or interest</span>
+                      <span><b>Lead time:</b> 7–14 days</span>
+                    </span>
+                  </label>
+                </div>
+              </fieldset>
+            </fieldset>
+
+            <fieldset class="booking__step">
+              <legend tabindex="-1">Your details</legend>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="firstName">First Name <span class="req" aria-hidden="true">*</span></label>
+                  <input id="firstName" name="firstName" type="text" autocomplete="given-name" placeholder="Maria" required data-missing="Enter your first name.">
+                </div>
+                <div class="form-group">
+                  <label for="lastName">Last Name <span class="req" aria-hidden="true">*</span></label>
+                  <input id="lastName" name="lastName" type="text" autocomplete="family-name" placeholder="Castillo" required data-missing="Enter your last name.">
+                </div>
+                <div class="form-group">
+                  <label for="email">Email <span class="req" aria-hidden="true">*</span></label>
+                  <input id="email" name="email" type="email" autocomplete="email" placeholder="maria@example.com" required data-missing="Enter your email address.">
+                </div>
+                <div class="form-group">
+                  <label for="whatsapp">WhatsApp Number <span class="optional">(optional)</span></label>
+                  <div class="phone">
+                    <select id="countryCode" name="countryCode" aria-label="Country code" autocomplete="tel-country-code">
+                      <option value="+1" data-digits="10" data-example="212 555 0123">US +1</option>
+                      <option value="+501" data-digits="7" data-example="600 1234">BZ +501</option>
+                      <option value="+1" data-digits="10" data-example="416 555 0123">CA +1</option>
+                      <option value="+52" data-digits="10">MX +52</option>
+                      <option value="+502" data-digits="8">GT +502</option>
+                      <option value="+504" data-digits="8">HN +504</option>
+                      <option value="+503" data-digits="8">SV +503</option>
+                      <option value="+506" data-digits="8">CR +506</option>
+                      <option value="+507" data-digits="7,8">PA +507</option>
+                      <option value="+57" data-digits="10">CO +57</option>
+                      <option value="+55" data-digits="10,11">BR +55</option>
+                      <option value="+54" data-digits="10,11">AR +54</option>
+                      <option value="+44" data-digits="9,11">UK +44</option>
+                      <option value="+353" data-digits="7,10">IE +353</option>
+                      <option value="+33" data-digits="9,10">FR +33</option>
+                      <option value="+49" data-digits="6,13">DE +49</option>
+                      <option value="+31" data-digits="9">NL +31</option>
+                      <option value="+32" data-digits="8,10">BE +32</option>
+                      <option value="+34" data-digits="9">ES +34</option>
+                      <option value="+39" data-digits="8,11">IT +39</option>
+                      <option value="+41" data-digits="9">CH +41</option>
+                      <option value="+43" data-digits="7,13">AT +43</option>
+                      <option value="+46" data-digits="7,10">SE +46</option>
+                      <option value="+47" data-digits="8">NO +47</option>
+                      <option value="+45" data-digits="8">DK +45</option>
+                      <option value="+972" data-digits="8,10">IL +972</option>
+                      <option value="+27" data-digits="9">ZA +27</option>
+                      <option value="+91" data-digits="10">IN +91</option>
+                      <option value="+86" data-digits="11">CN +86</option>
+                      <option value="+81" data-digits="9,11">JP +81</option>
+                      <option value="+82" data-digits="8,11">KR +82</option>
+                      <option value="+61" data-digits="9,10">AU +61</option>
+                      <option value="+64" data-digits="8,10">NZ +64</option>
+                      <option value="" data-example="+354 611 1234">Other</option>
+                    </select>
+                    <input id="whatsapp" name="whatsapp" type="tel" autocomplete="tel-national" placeholder="212 555 0123">
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="tourDate">Preferred Date <span class="req" aria-hidden="true">*</span></label>
+                  <input id="tourDate" name="tourDate" type="date" required data-missing="Pick a date.">
+                </div>
+                <div class="form-group">
+                  <label for="guests">Number of Guests <span class="req" aria-hidden="true">*</span></label>
+                  <div class="stepper">
+                    <button type="button" class="stepper__btn" data-step="-1" aria-label="Remove a guest" disabled>&minus;</button>
+                    <input id="guests" name="guests" type="number" min="1" step="1" value="1" readonly tabindex="-1" required>
+                    <button type="button" class="stepper__btn" data-step="1" aria-label="Add a guest">+</button>
+                  </div>
+                </div>
+                <div class="form-group form-full">
+                  <label for="accommodation">Where Are You Staying? <span class="optional">(optional)</span></label>
+                  <input id="accommodation" name="accommodation" type="text" placeholder="A hotel in San Pedro">
+                </div>
+                <div class="form-group form-full">
+                  <label for="message">Anything We Should Know? <span class="req" aria-hidden="true">*</span></label>
+                  <textarea id="message" name="message" rows="4" placeholder="Allergies, dive certification, a birthday. Or write None." required data-missing="Tell us anything we should know, or write None."></textarea>
+                </div>
+              </div>
+            </fieldset>
+
+            <div class="booking__nav">
+              <button type="button" class="btn btn-outline" data-back hidden>Back</button>
+              <button type="button" class="btn btn-primary" data-next hidden>Next</button>
+              <button type="submit" class="btn btn-primary">Send booking request</button>
+            </div>
+            <p id="formError" role="alert" hidden></p>
+            <div id="formSuccess" role="status">Thank you. Your request has been sent and we'll reply within one business day.</div>
+
+          </form>
+        </div>
+
+        <!-- CONTACT DETAILS -->
+        <div class="contact-info-box reveal">
+          <img src="assets/images/home/Meet-the-local-root-behind-the-journey.jpg" alt="Audrey Pott, founder of The Local Root Belize" width="1920" height="1080" loading="lazy" decoding="async">
+          <span class="founder__chip">Founder</span>
+          <div class="founder__body">
+            <h3>We would love to help.</h3>
+            <p class="founder__name">Audrey Pott</p>
+            <p>Whether you have one question or want to plan a full trip, we are happy to help, no pressure, just good planning.</p>
+            <div class="founder__actions">
+              <a class="btn btn-primary" href="https://wa.me/5016065221" target="_blank" rel="noopener"><i class="bi bi-whatsapp" aria-hidden="true"></i>WhatsApp us</a>
+              <a class="btn btn-outline" href="mailto:audrey@thelocalrootbelize.com"><i class="bi bi-envelope" aria-hidden="true"></i>Email us</a>
+            </div>
+            <ul class="founder__rows">
+              <li><i class="bi bi-clock" aria-hidden="true"></i>7am-7pm CST</li>
+              <li><i class="bi bi-geo-alt" aria-hidden="true"></i>Ambergris Caye, Belize</li>
+              <li><a href="https://www.instagram.com/thelocalroot_bz/" target="_blank" rel="noopener"><i class="bi bi-instagram" aria-hidden="true"></i>@thelocalroot_bz</a></li>
+            </ul>
+            <p class="founder__note">We reply within one business day. For fully bespoke itineraries, 7-14 days lead time helps us do our best work.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer__grid">
+      <div class="footer__brand">
+        <img src="assets/logos/logo-white-trimmed.png" alt="The Local Root Belize" class="footer__logo" width="902" height="641">
+        <p>Curated journeys. Rooted in Belize.<br>Custom excursions, private guiding, and seamless travel support from Ambergris Caye.</p>
+        <div class="footer__social">
+          <a href="https://wa.me/5016065221" aria-label="WhatsApp +501 606 5221" target="_blank" rel="noopener"><i class="bi bi-whatsapp" aria-hidden="true"></i></a>
+          <a href="https://www.instagram.com/thelocalroot_bz/" aria-label="Instagram" target="_blank" rel="noopener"><i class="bi bi-instagram" aria-hidden="true"></i></a>
+        </div>
+      </div>
+      <div>
+        <h4 class="footer__col-head">Company</h4>
+        <ul class="footer__links">
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer__cta-box">
+        <h4>Ready to plan your Belize adventure?</h4>
+        <p>Tell us your travel dates and we'll help build the right plan.</p>
+        <a href="contact.html" class="btn btn-primary">Plan Your Trip</a>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <p>&copy; 2026 The Local Root Belize. All rights reserved. Ambergris Caye, Belize.</p>
+      <div class="footer__bottom-links">
+        <a href="contact.html">Contact</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+</body>
+<script>'undefined'=== typeof _trfq || (window._trfq = []);'undefined'=== typeof _trfd && (window._trfd=[]),_trfd.push({'tccl.baseHost':'secureserver.net'},{'ap':'cpsh-oh'},{'server':'p3plzcpnl506072'},{'dcenter':'p3'},{'cp_id':'10964989'},{'cp_cl':'8'}) // Monitoring performance to make your website faster. If you want to opt-out, please contact web hosting support.</script><script src='https://img1.wsimg.com/traffic-assets/js/tccl.min.js'></script></html>

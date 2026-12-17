@@ -1,0 +1,506 @@
+/* ====================================================
+   THE LOCAL ROOT BELIZE — Main Stylesheet
+   ==================================================== */
+
+/* Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400&family=Rosarivo&display=swap');
+/* Only the letters of the one word it sets */
+@import url('https://fonts.googleapis.com/css2?family=Rubik+Maze&text=Belize&display=swap');
+
+/* ========================
+   CSS CUSTOM PROPERTIES
+   ======================== */
+:root {
+  --forest:   #142D2A;
+  --ivory:    #FFFFFF;
+  --white:    #FFFFFF;
+  --forest-70: rgba(20,45,42,0.7);
+  --forest-10: rgba(20,45,42,0.1);
+  --ivory-80: rgba(255,255,255,0.8);
+
+  --font-h:   'Rosarivo', Georgia, serif;
+  --font-b:   'Instrument Sans', 'Helvetica Neue', Arial, sans-serif;
+
+  --ease:     0.3s ease;
+  --radius:   6px;
+  --radius-lg:14px;
+  --max-w:    1440px;
+  --pad:      1rem;
+  --nav-h:    92px;
+
+  /* Type scale: each step is 1.618 times the one before */
+  --text-0:   0.618rem;
+  --text-1:   1rem;
+  --text-2:   1.618rem;
+  --text-3:   2.618rem;
+  --text-4:   4.236rem;
+}
+
+/* ========================
+   RESET
+   ======================== */
+@media (min-width: 64rem) {
+  :root { --pad: 1.5rem; }
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-b);
+  font-size: var(--text-1);
+  line-height: 1.75;
+  color: var(--forest);
+  background: var(--ivory);
+}
+img { max-width: 100%; height: auto; display: block; }
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; }
+button { font-family: var(--font-b); }
+
+/* ========================
+   TYPOGRAPHY
+   ======================== */
+h1,h2,h3,h4,h5,h6 {
+  font-family: var(--font-h); font-variant-caps: small-caps;
+  font-weight: 400;
+  line-height: 1.18;
+  color: var(--forest);
+  text-wrap: balance;
+}
+h1 { font-size: var(--text-3); }
+h2, h3, h4 { font-size: var(--text-2); }
+@media (min-width: 48rem) {
+  h2 { font-size: var(--text-3); }
+}
+@media (min-width: 80rem) {
+  h1 { font-size: var(--text-4); }
+}
+p  { margin-bottom: 1rem; color: var(--forest); }
+p:last-child { margin-bottom: 0; }
+
+
+/* ========================
+   LAYOUT
+   ======================== */
+.container {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 0 var(--pad);
+}
+.section        { padding: 5.5rem 0; }
+
+/* ========================
+   BUTTONS
+   ======================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1.5rem;
+  line-height: inherit;
+  font-family: var(--font-b);
+  font-size: var(--text-1);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  border-radius: var(--radius);
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: all var(--ease);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.btn-primary   { background: var(--forest); color: var(--ivory); border-color: var(--forest); }
+.btn-primary:hover { background: var(--white); color: var(--forest); border-color: var(--white); }
+.btn-outline   { background: transparent; color: var(--forest); border-color: var(--forest); }
+.btn-outline:hover { background: var(--forest); color: var(--ivory); }
+
+/* On dark backgrounds the green button flips to white */
+:is(.navbar.scrolled, .navbar:has(.mobile-menu.open), .navbar--on-dark) .nav-cta,
+:is(.cta-banner, .footer, .section--forest) .btn-primary { background: var(--white); color: var(--forest); border-color: var(--white); }
+:is(.navbar.scrolled, .navbar:has(.mobile-menu.open), .navbar--on-dark) .nav-cta:hover,
+:is(.cta-banner, .footer, .section--forest) .btn-primary:hover { background: transparent; color: var(--ivory); border-color: var(--ivory); }
+/* On white the hovered button needs its green edge to stay visible */
+:is(.mobile-menu, .contact-form-box) .btn-primary:hover { border-color: var(--forest); }
+.contact-form-box .btn-primary:disabled:hover { background: var(--forest); color: var(--white); }
+
+/* ========================
+   NAVBAR
+   ======================== */
+.navbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  border-bottom: 1px solid transparent;
+  transition: box-shadow var(--ease), background var(--ease), border-color var(--ease);
+}
+/* Clear over the top of the page, solid once scrolled or while the menu is open */
+.navbar.scrolled,
+.navbar:has(.mobile-menu.open) {
+  border-bottom-color: rgba(255,255,255,0.12);
+  box-shadow: 0 4px 32px rgba(0,0,0,0.2);
+  background: var(--forest);
+}
+.navbar .container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--nav-h);
+}
+.navbar-logo { display: flex; align-items: center; }
+.navbar-logo img { height: 54px; width: auto; }
+.navbar-logo:hover img { opacity: 0.85; }
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+.nav-links > li > a,
+.nav-links > li > span {
+  display: block;
+  cursor: default;
+  font-size: var(--text-1);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  padding: 0.45rem 0.55rem;
+  color: var(--forest);
+  transition: color var(--ease);
+  position: relative;
+}
+.nav-links > li > a { cursor: pointer; }
+.nav-links > li > a::after {
+  content: '';
+  position: absolute;
+  bottom: -1px; left: 0.55rem; right: 0.55rem;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transition: transform var(--ease);
+  transform-origin: left;
+}
+.nav-links > li > a:hover::after,
+.nav-links > li > a.active::after { transform: scaleX(1); }
+
+/* Dropdown */
+
+/* Mobile hamburger */
+.hamburger {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 6px;
+  width: 36px;
+}
+.hamburger span {
+  display: block;
+  width: 24px;
+  height: 2px;
+  background: var(--forest);
+  border-radius: 2px;
+  transition: all var(--ease);
+}
+.hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.hamburger.open span:nth-child(2) { opacity: 0; }
+.hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* Mobile Menu */
+.mobile-menu {
+  display: none;
+  background: var(--ivory);
+  border-top: 1px solid var(--forest-10);
+  padding: 1.25rem var(--pad) 2rem;
+  max-height: calc(100dvh - var(--nav-h));
+  overflow-y: auto;
+}
+.mobile-menu.open { display: block; }
+.mobile-menu li { border-bottom: 1px solid var(--forest-10); }
+.mobile-menu li a:not(.btn),
+.mobile-menu li span {
+  display: block;
+  padding: 0.85rem 0;
+  font-size: var(--text-1);
+  font-weight: 500;
+  color: var(--forest);
+}
+.mobile-menu li a:not(.btn):hover { text-decoration: underline; }
+
+.mobile-cta { border: none !important; padding-top: 1.5rem; }
+
+/* The navbar turns light on the solid dark bar, and over a dark page header */
+.navbar-logo img { transition: filter var(--ease), opacity var(--ease); }
+:is(.navbar.scrolled, .navbar:has(.mobile-menu.open), .navbar--on-dark) .navbar-logo img { filter: brightness(0) invert(1); }
+:is(.navbar.scrolled, .navbar:has(.mobile-menu.open), .navbar--on-dark) .nav-links > li > a,
+:is(.navbar.scrolled, .navbar:has(.mobile-menu.open), .navbar--on-dark) .nav-links > li > span { color: var(--ivory); }
+:is(.navbar.scrolled, .navbar:has(.mobile-menu.open), .navbar--on-dark) .hamburger span { background: var(--ivory); }
+
+/* ========================
+   HERO
+   ======================== */
+/* Home hero: photo, soft white sheet, the logo mark filled with the same photo, then the copy.
+   On phones the mark sits behind the copy, on wide screens to its right. */
+.hero {
+  --hero-h: 100svh;
+  /* Nearly the hero's height, unless the screen is too narrow for that */
+  --mark-h: min(var(--hero-h) * 0.88, 125vw);
+  --mark-x: 50%;
+  --mark-y: calc(50% + var(--nav-h) / 2);
+  --fade: linear-gradient(to bottom, rgb(0 0 0 / 0.93) 34%, rgb(0 0 0 / 0.82) 55%, rgb(0 0 0 / 0.65) 76%, transparent);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: var(--hero-h);
+  padding-top: var(--nav-h);
+  overflow: clip;
+}
+.hero__photo,
+.hero__veil,
+.hero__mark { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero__photo { object-fit: cover; filter: brightness(0.84); }
+.hero__veil {
+  background: var(--white);
+  mask-image: var(--fade);
+}
+/* Above the gradient so it never fades */
+.hero__mark {
+  mask-image: url('../assets/logos/mark-cutout.png');
+  mask-size: auto var(--mark-h);
+  mask-position: var(--mark-x) var(--mark-y);
+  mask-repeat: no-repeat;
+}
+/* Pale behind the text on phones so the words stay readable */
+.hero__mark .hero__photo { filter: brightness(1.3) saturate(1.2); }
+/* Washes out the mark's fill behind the headline; the mark itself stays solid */
+.hero__mark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent calc(var(--mark-y) - 16rem), rgb(255 255 255 / 0.5) calc(var(--mark-y) - 11rem), rgb(255 255 255 / 0.5) calc(var(--mark-y) + 2rem), transparent calc(var(--mark-y) + 8rem));
+}
+.hero__copy { position: relative; padding: 2.5rem var(--pad) 3rem; text-align: center; text-shadow: 0 0 0.4rem var(--white), 0 0 0.9rem var(--white); }
+.hero h1 { margin-bottom: 0.5rem; line-height: 1.05; text-wrap: balance; }
+/* The maze strokes are fine, so this word runs larger and darker */
+.hero__maze { font-family: 'Rubik Maze', var(--font-h); font-variant-caps: normal; font-size: 1.618em; line-height: 0.85; color: var(--forest); }
+.hero__sub { max-width: 34ch; margin-inline: auto; line-height: 1.3; color: var(--forest); }
+/* Stacked and full width on phones */
+.hero__actions { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 2rem; }
+.hero .btn { text-shadow: none; }
+/* White partner to the green button, inverting on hover */
+.hero .btn-outline { background: var(--white); color: var(--forest); border-color: transparent; }
+.hero .btn-outline:hover { background: var(--forest); color: var(--white); }
+.hero a:focus-visible { outline: 3px solid var(--forest); outline-offset: 3px; }
+
+@media (min-width: 48rem) {
+  .hero {
+    /* Just short of a full screen, so the next section peeks in */
+    --hero-h: calc(100svh - 3rem);
+    justify-content: flex-start;
+  }
+  .hero__mark::after { background: linear-gradient(to bottom, rgb(255 255 255 / 0.8) 22rem, transparent 30rem); }
+  .hero__copy { text-align: start; }
+  .hero__sub { margin-inline: 0; }
+  .hero__actions { flex-direction: row; flex-wrap: wrap; }
+}
+
+@media (min-width: 64rem) {
+  .hero {
+    --mark-h: min(34rem, 34vw, 66svh);
+    /* Centers the mark at 69% across, a little before the fade ends */
+    --mark-x: calc(69vw - var(--mark-h) * 0.366);
+    --fade: linear-gradient(to right, rgb(0 0 0 / 0.9) 40%, rgb(0 0 0 / 0.82) 66%, transparent 82%);
+    justify-content: center;
+    min-height: max(38rem + var(--nav-h), 100svh);
+  }
+  /* Crops some of the pale sky so there is darker water behind the mark */
+  .hero > .hero__photo,
+  .hero__mark .hero__photo { transform: scale(1.2); transform-origin: 50% 100%; }
+  .hero > .hero__photo { filter: none; }
+  /* Deepened so it holds where the white runs out */
+  .hero__mark .hero__photo { filter: brightness(0.62) saturate(1.5); }
+  .hero__mark::after { content: none; }
+  .hero__copy { width: min(34rem, 42vw); margin-left: calc(max(0px, (100% - var(--max-w)) / 2) + var(--pad)); padding: 4rem 0; text-shadow: none; }
+}
+
+/* Inner page hero */
+.hero-page {
+  background: var(--forest);
+  padding: calc(4.5rem + var(--nav-h)) 0 4.5rem;
+  position: relative;
+  overflow: hidden;
+}
+.hero-page::before {
+  content: '';
+  position: absolute;
+  inset: var(--nav-h) 0 0; /* below the navbar, so the logo centres on the text */
+  background: url('../assets/logos/logo-white.png') no-repeat right 4% center / 380px;
+  opacity: 0.055;
+}
+.hero-page::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.25) 0%, transparent 60%);
+}
+.hero-page h1 { color: var(--ivory); margin-bottom: 0.25rem; }
+.hero-page__sub { color: var(--ivory-80); font-size: var(--text-1); max-width: 640px; margin-bottom: 0; line-height: 1.3; }
+
+/* Tour sub-page hero (with background image) */
+
+/* ========================
+   FORMS
+   ======================== */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.3rem; }
+.form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+
+label {
+  font-size: var(--text-1); font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--forest);
+}
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="date"],
+input[type="number"],
+select,
+textarea {
+  padding: 0.875rem 1rem;
+  border: 1.5px solid rgba(20,45,42,0.2);
+  border-radius: var(--radius);
+  font-family: var(--font-b);
+  font-size: var(--text-1);
+  color: var(--forest);
+  background: var(--white);
+  transition: border-color var(--ease), box-shadow var(--ease);
+  outline: none;
+  width: 100%;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--forest);
+  box-shadow: 0 0 0 3px rgba(20,45,42,0.08);
+}
+textarea { resize: vertical; min-height: 140px; }
+
+/* ========================
+   FOOTER
+   ======================== */
+.footer {
+  background: var(--forest);
+  color: var(--ivory);
+  padding: 5rem 0 2rem;
+}
+.footer__grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1.6fr;
+  gap: 3rem;
+  margin-bottom: 4rem;
+}
+/* Partner call-out: stacked on phones, button beside the text from tablets up */
+
+.footer__logo { height: 9rem; width: auto; margin-bottom: 1.5rem; }
+.footer__brand p { font-size: var(--text-1); color: rgba(255,255,255,0.65); margin-bottom: 1.5rem; line-height: 1.65; }
+/* Pulled out by the icons' inner space so the first one lines up with the text */
+.footer__social { display: flex; gap: 0.25rem; margin-inline-start: calc((var(--text-2) - 2.75rem) / 2); }
+.footer__social a {
+  width: 2.75rem; height: 2.75rem;
+  border-radius: var(--radius);
+  display: flex; align-items: center; justify-content: center;
+  font-size: var(--text-2);
+  color: var(--white);
+  transition: background-color var(--ease), color var(--ease);
+}
+.footer__social a:hover { background: var(--white); color: var(--forest); }
+.footer__col-head {
+  font-family: var(--font-b);
+  font-size: var(--text-1); font-weight: 700;
+  letter-spacing: 0.16em; text-transform: uppercase;
+  color: rgba(255,255,255,0.4);
+  margin-bottom: 1.25rem;
+}
+.footer__links li { margin-bottom: 0.65rem; }
+.footer__links a { font-size: var(--text-1); color: rgba(255,255,255,0.75); transition: color var(--ease); }
+.footer__links a:hover { color: var(--white); }
+.footer__cta-box h4 { color: var(--ivory); font-size: var(--text-1); margin-bottom: 0.5rem; }
+.footer__cta-box p { font-size: var(--text-1); color: rgba(255,255,255,0.55); margin-bottom: 1.25rem; }
+.footer__bottom {
+  border-top: 1px solid rgba(255,255,255,0.1);
+  padding-top: 1.5rem;
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 1rem;
+}
+.footer__bottom p { font-size: var(--text-1); color: rgba(255,255,255,0.35); margin: 0; }
+.footer__bottom-links { display: flex; gap: 0; }
+.footer__bottom-links a {
+  font-size: var(--text-1); color: rgba(255,255,255,0.35);
+  margin-left: 1.5rem;
+  transition: color var(--ease);
+}
+.footer__bottom-links a:hover { color: var(--white); }
+
+/* ========================
+   NAV LINKS — brand weight
+   ======================== */
+.nav-cta { margin-left: 0.75rem; }
+
+/* ========================
+   FOOTER — brand upgrade
+   ======================== */
+.footer {
+  background: var(--forest);
+  color: var(--ivory);
+  padding: 5.5rem 0 2rem;
+  position: relative;
+}
+.footer::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.25) 0%, transparent 50%);
+}
+
+/* ========================
+   IMAGE SKELETONS
+   ======================== */
+/* main.js adds .skeleton to lazy images and removes it once they arrive */
+img.skeleton { color: transparent; background: linear-gradient(100deg, var(--forest-10) 40%, rgb(20 45 42 / 0.18) 50%, var(--forest-10) 60%) 0 0 / 300% 100%; animation: skeleton 1.4s linear infinite; }
+/* Darker behind the trip and tour cards, whose text is white */
+.choice--card img.skeleton { background-image: linear-gradient(100deg, #24403c 40%, #3a5c55 50%, #24403c 60%); }
+@keyframes skeleton { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) {
+  img.skeleton { animation: none; }
+}
+
+/* ========================
+   RESPONSIVE
+   ======================== */
+@media (max-width: 79.99rem) {
+  .nav-links { display: none; }
+  .hamburger { display: flex; }
+  .navbar .nav-cta { margin-left: auto; margin-right: 0.75rem; }
+}
+@media (max-width: 1024px) {
+  .footer__grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 768px) {
+  .footer__grid { grid-template-columns: 1fr; gap: 2rem; }
+  
+  .form-grid { grid-template-columns: 1fr; }
+
+  :root { --nav-h: 76px; }
+  .navbar .nav-cta { display: none; }
+  
+  .footer__bottom { flex-direction: column; text-align: center; }
+  .footer__bottom-links { flex-wrap: wrap; justify-content: center; }
+  .footer__bottom-links a { margin: 0 0.5rem; }
+  /* Navbar mobile */
+  .navbar-logo img { height: 42px; }
+}
+
