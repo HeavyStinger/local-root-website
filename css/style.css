@@ -40,7 +40,8 @@
    RESET
    ======================== */
 @media (min-width: 64rem) {
-  :root { --pad: 1.5rem; }
+  /* The content stops 1.5rem short of each screen edge; the gutter inside it is unchanged */
+  :root { --pad: 1.5rem; --max-w: min(1440px, 100% - 3rem); }
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -164,11 +165,13 @@ p:last-child { margin-bottom: 0; }
   font-weight: 600;
   letter-spacing: 0.03em;
   padding: 0.45rem 0.55rem;
-  color: var(--forest);
+  color: var(--forest-70);
   transition: color var(--ease);
   position: relative;
 }
 .nav-links > li > a { cursor: pointer; }
+/* The current page is the full colour, the rest sit back */
+.nav-links > li > a:is(.active, :hover) { color: var(--forest); }
 .nav-links > li > a::after {
   content: '';
   position: absolute;
@@ -179,8 +182,7 @@ p:last-child { margin-bottom: 0; }
   transition: transform var(--ease);
   transform-origin: left;
 }
-.nav-links > li > a:hover::after,
-.nav-links > li > a.active::after { transform: scaleX(1); }
+.nav-links > li > a:not(.active):hover::after { transform: scaleX(1); }
 
 /* Dropdown */
 
@@ -216,26 +218,40 @@ p:last-child { margin-bottom: 0; }
   padding: 1.25rem var(--pad) 2rem;
   max-height: calc(100dvh - var(--nav-h));
   overflow-y: auto;
+  opacity: 0;
+  clip-path: inset(0 0 100% 0);
+  transition: opacity 0.35s ease, clip-path 0.35s ease, display 0.35s allow-discrete;
 }
-.mobile-menu.open { display: block; }
-.mobile-menu li { border-bottom: 1px solid var(--forest-10); }
+.mobile-menu li { opacity: 0; translate: 0 -0.75rem; transition: opacity 0.3s ease, translate 0.3s ease; }
+.mobile-menu.open { display: block; opacity: 1; clip-path: inset(0); }
+.mobile-menu.open li { opacity: 1; translate: 0 0; }
+.mobile-menu.open li:nth-child(2) { transition-delay: 0.06s; }
+.mobile-menu.open li:nth-child(3) { transition-delay: 0.12s; }
+@starting-style {
+  .mobile-menu.open { opacity: 0; clip-path: inset(0 0 100% 0); }
+  .mobile-menu.open li { opacity: 0; translate: 0 -0.75rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mobile-menu, .mobile-menu li { transition: none; }
+}
 .mobile-menu li a:not(.btn),
 .mobile-menu li span {
   display: block;
   padding: 0.85rem 0;
   font-size: var(--text-1);
   font-weight: 500;
-  color: var(--forest);
+  color: var(--forest-70);
 }
-.mobile-menu li a:not(.btn):hover { text-decoration: underline; }
+.mobile-menu li a:not(.btn):is(:hover, .active) { color: var(--forest); }
 
-.mobile-cta { border: none !important; padding-top: 1.5rem; }
+.mobile-cta { padding-top: 1.5rem; }
 
 /* The navbar turns light on the solid dark bar, and over a dark page header */
 .navbar-logo img { transition: filter var(--ease), opacity var(--ease); }
 :is(.navbar.scrolled, .navbar:has(.mobile-menu.open), .navbar--on-dark) .navbar-logo img { filter: brightness(0) invert(1); }
 :is(.navbar.scrolled, .navbar:has(.mobile-menu.open), .navbar--on-dark) .nav-links > li > a,
-:is(.navbar.scrolled, .navbar:has(.mobile-menu.open), .navbar--on-dark) .nav-links > li > span { color: var(--ivory); }
+:is(.navbar.scrolled, .navbar:has(.mobile-menu.open), .navbar--on-dark) .nav-links > li > span { color: rgba(255,255,255,0.65); }
+:is(.navbar.scrolled, .navbar:has(.mobile-menu.open), .navbar--on-dark) .nav-links > li > a:is(.active, :hover) { color: var(--ivory); }
 :is(.navbar.scrolled, .navbar:has(.mobile-menu.open), .navbar--on-dark) .hamburger span { background: var(--ivory); }
 
 /* ========================
@@ -273,20 +289,19 @@ p:last-child { margin-bottom: 0; }
   mask-position: var(--mark-x) var(--mark-y);
   mask-repeat: no-repeat;
 }
-/* Pale behind the text on phones so the words stay readable */
-.hero__mark .hero__photo { filter: brightness(1.3) saturate(1.2); }
-/* Washes out the mark's fill behind the headline; the mark itself stays solid */
+.hero__mark .hero__photo { filter: brightness(0.62) saturate(1.5); }
+/* Washes out the mark's fill behind the words on phones so they stay readable */
 .hero__mark::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, transparent calc(var(--mark-y) - 16rem), rgb(255 255 255 / 0.5) calc(var(--mark-y) - 11rem), rgb(255 255 255 / 0.5) calc(var(--mark-y) + 2rem), transparent calc(var(--mark-y) + 8rem));
+  background: linear-gradient(to bottom, transparent calc(var(--mark-y) - 15rem), rgb(255 255 255 / 0.72) calc(var(--mark-y) - 11rem), rgb(255 255 255 / 0.72) calc(var(--mark-y) + 5rem), transparent calc(var(--mark-y) + 9rem));
 }
 .hero__copy { position: relative; padding: 2.5rem var(--pad) 3rem; text-align: center; text-shadow: 0 0 0.4rem var(--white), 0 0 0.9rem var(--white); }
 .hero h1 { margin-bottom: 0.5rem; line-height: 1.05; text-wrap: balance; }
 /* The maze strokes are fine, so this word runs larger and darker */
 .hero__maze { font-family: 'Rubik Maze', var(--font-h); font-variant-caps: normal; font-size: 1.618em; line-height: 0.85; color: var(--forest); }
-.hero__sub { max-width: 34ch; margin-inline: auto; line-height: 1.3; color: var(--forest); }
+.hero__sub { max-width: 34ch; margin-inline: auto; line-height: 1.3; color: rgb(20 45 42 / 0.8); }
 /* Stacked and full width on phones */
 .hero__actions { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 2rem; }
 .hero .btn { text-shadow: none; }
@@ -294,6 +309,25 @@ p:last-child { margin-bottom: 0; }
 .hero .btn-outline { background: var(--white); color: var(--forest); border-color: transparent; }
 .hero .btn-outline:hover { background: var(--forest); color: var(--white); }
 .hero a:focus-visible { outline: 3px solid var(--forest); outline-offset: 3px; }
+
+/* Phones: a dark green sheet, so the mark, the words and the buttons stand off the photo */
+@media (max-width: 47.99rem) {
+  .hero { --fade: linear-gradient(to bottom, rgb(0 0 0 / 0.86), rgb(0 0 0 / 0.8) 60%, rgb(0 0 0 / 0.72)); }
+  .hero__veil { background: var(--forest); }
+  .hero__mark .hero__photo { filter: brightness(1.2) saturate(1.6); }
+  .hero__mark::after { background: linear-gradient(to bottom, transparent calc(var(--mark-y) - 15rem), rgb(20 45 42 / 0.62) calc(var(--mark-y) - 11rem), rgb(20 45 42 / 0.62) calc(var(--mark-y) + 5rem), transparent calc(var(--mark-y) + 9rem)); }
+  .hero__copy { text-shadow: 0 1px 0.75rem rgb(0 0 0 / 0.55); }
+  .hero h1, .hero__maze { color: var(--white); }
+  .hero__sub { color: var(--ivory-80); font-weight: 500; }
+  .hero .btn-primary { background: var(--white); color: var(--forest); border-color: var(--white); }
+  .hero .btn-outline { background: rgb(255 255 255 / 0.16); color: var(--white); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  .hero .btn-primary:hover { background: rgb(255 255 255 / 0.16); color: var(--white); border-color: transparent; }
+  .hero .btn-outline:hover { background: var(--white); color: var(--forest); }
+  .hero a:focus-visible { outline-color: var(--white); }
+  /* The clear navbar over it turns white too */
+  body:has(.hero) .navbar-logo img { filter: brightness(0) invert(1); }
+  body:has(.hero) .hamburger span { background: var(--ivory); }
+}
 
 @media (min-width: 48rem) {
   .hero {
@@ -435,13 +469,8 @@ textarea { resize: vertical; min-height: 140px; }
   flex-wrap: wrap; gap: 1rem;
 }
 .footer__bottom p { font-size: var(--text-1); color: rgba(255,255,255,0.35); margin: 0; }
-.footer__bottom-links { display: flex; gap: 0; }
-.footer__bottom-links a {
-  font-size: var(--text-1); color: rgba(255,255,255,0.35);
-  margin-left: 1.5rem;
-  transition: color var(--ease);
-}
-.footer__bottom-links a:hover { color: var(--white); }
+.footer__bottom a { color: rgba(255,255,255,0.75); text-decoration: underline; text-underline-offset: 0.2em; transition: color var(--ease); }
+.footer__bottom a:hover { color: var(--white); }
 
 /* ========================
    NAV LINKS — brand weight
@@ -498,8 +527,6 @@ img.skeleton { color: transparent; background: linear-gradient(100deg, var(--for
   .navbar .nav-cta { display: none; }
   
   .footer__bottom { flex-direction: column; text-align: center; }
-  .footer__bottom-links { flex-wrap: wrap; justify-content: center; }
-  .footer__bottom-links a { margin: 0 0.5rem; }
   /* Navbar mobile */
   .navbar-logo img { height: 42px; }
 }
